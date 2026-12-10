@@ -44,23 +44,6 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Unduh TorrServer (binari Android)
-        run: |
-          set -e
-          LIBS="$PROJECT_DIR/app/src/main/jniLibs"
-          mkdir -p "$LIBS/arm64-v8a" "$LIBS/armeabi-v7a"
-          J=$(curl -fsSL --max-time 30 https://releases.yourok.ru/torr/server_release.json || true)
-          get() {
-            URL=$(echo "$J" | jq -r --arg k "$1" '.links[$k] // empty' 2>/dev/null || true)
-            [ -n "$URL" ] || URL="https://github.com/YouROK/TorrServer/releases/latest/download/$2"
-            echo "Unduh $URL"
-            curl -fL --retry 3 -o "$3" "$URL"
-            head -c 4 "$3" | grep -aq ELF || { echo "Bukan file ELF: $URL"; exit 1; }
-          }
-          get android-arm64 TorrServer-android-arm64 "$LIBS/arm64-v8a/libtorrserver.so"
-          get android-arm7 TorrServer-android-arm7 "$LIBS/armeabi-v7a/libtorrserver.so"
-          ls -l "$LIBS"/*/
-
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --no-daemon --stacktrace
